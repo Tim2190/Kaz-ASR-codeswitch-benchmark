@@ -272,8 +272,9 @@ Created and maintained by **Timur Seidalin**.
 - **Benchmark design** — defined the evaluation protocol (dual-reference WER/CER,
   per-phenomenon breakdown, number normalization) and the analyses in
   `ANALYSIS.md`.
-- **Engineering** — the scoring harness, provider runners, and reproducibility
-  tooling in this repository.
+- **Engineering** — scoring harness, provider runners and reproducibility
+  tooling, built with AI-assisted coding to my specification and under my
+  review.
 
 License: MIT.
 
