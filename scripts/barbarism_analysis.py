@@ -43,6 +43,7 @@ BARBARISM_WORDS = {
 
 SERVICES = {
     "fine-tuned": "results/predictions_hf_shyngys879_kazakh-whisper-large-v3-turbo.jsonl",
+    "saidzoda": "results/predictions_saidzoda_stt.jsonl",
     "yandex": "results/predictions_yandex_stt.jsonl",
     "gemini": "results/predictions_gemini_gemini-2.5-flash.jsonl",
     "base-whisper": "results/predictions_whisper_local_large-v3.jsonl",

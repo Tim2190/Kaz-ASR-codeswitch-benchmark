@@ -26,6 +26,7 @@ N_BOOT = 10_000
 
 SERVICES = [
     ("Fine-tuned", "results/predictions_hf_shyngys879_kazakh-whisper-large-v3-turbo.jsonl"),
+    ("Saidzoda", "results/predictions_saidzoda_stt.jsonl"),
     ("Yandex", "results/predictions_yandex_stt.jsonl"),
     ("Gemini", "results/predictions_gemini_gemini-2.5-flash.jsonl"),
     ("Base Whisper", "results/predictions_whisper_local_large-v3.jsonl"),

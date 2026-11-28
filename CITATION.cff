@@ -3,7 +3,8 @@ message: "If you use this benchmark, please cite it as below."
 title: "Kazakh Code-Switching ASR Benchmark"
 abstract: >-
   A benchmark evaluating commercial and open ASR services (fine-tuned and base
-  Whisper, Gemini, Google Cloud Speech-to-Text, Yandex SpeechKit) on natural
+  Whisper, Gemini, Google Cloud Speech-to-Text, Yandex SpeechKit, Saidzoda STT)
+  on natural
   Kazakh speech that code-switches with Russian, using a two-layer reference
   (verbatim and normalized) and WER/CER/BERTScore metrics broken down by
   linguistic phenomenon.

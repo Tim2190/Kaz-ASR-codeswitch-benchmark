@@ -18,6 +18,7 @@ import matplotlib.pyplot as plt
 # Display names + order preference is derived from the data (sorted by WER).
 DISPLAY = {
     "hf_shyngys879_kazakh-whisper-large-v3-turbo": "Fine-tuned Kazakh\nWhisper",
+    "saidzoda_stt": "Saidzoda STT 1.5B",
     "yandex_stt": "Yandex SpeechKit",
     "gemini_gemini-2.5-flash": "Gemini 2.5 Flash",
     "whisper_local_large-v3": "Whisper large-v3\n(zero-shot)",

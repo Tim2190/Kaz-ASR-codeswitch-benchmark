@@ -2,7 +2,7 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)
-![Systems benchmarked: 5](https://img.shields.io/badge/systems-5-brightgreen.svg)
+![Systems benchmarked: 6](https://img.shields.io/badge/systems-6-brightgreen.svg)
 ![Clips: 31](https://img.shields.io/badge/clips-31-informational.svg)
 ![Metrics: WER · CER · BERTScore](https://img.shields.io/badge/metrics-WER%20%C2%B7%20CER%20%C2%B7%20BERTScore-orange.svg)
 
@@ -89,53 +89,74 @@ Regenerate the chart with `python scripts/plot_results.py`.
 
 | Model | Type | WER | CER |
 |---|---|---:|---:|
-| `shyngys879/kazakh-whisper-large-v3-turbo` | fine-tuned (Kazakh) | **11.9%** | **3.8%** |
+| `shyngys879/kazakh-whisper-large-v3-turbo` | fine-tuned (Kazakh), open | **11.9%** | **3.8%** |
+| Saidzoda STT 1.5B Central Asia (`saidzoda-stt-1.5b-ca`) | regional commercial STT | 13.9% | 6.2% |
 | Yandex SpeechKit (`kk-KZ`) | commercial STT | 17.1% | 6.5% |
 | `gemini-2.5-flash` | commercial multimodal LLM | 29.5% | 12.5% |
 | `openai/whisper-large-v3` | base, zero-shot | 42.5% | 13.0% |
 | Google Cloud Speech-to-Text (`kk-KZ`) | commercial STT | 64.9% | 38.1% |
 
 *(WER/CER are macro `wer_best`/`cer_best`; micro values are 12.1% / 4.0%,
-16.6% / 6.3%, 28.2% / 11.8%, 41.9% / 12.9%, and 66.5% / 40.0% respectively.)*
+14.0% / 6.1%, 16.6% / 6.3%, 28.2% / 11.8%, 41.9% / 12.9%, and 66.5% / 40.0%
+respectively.)*
+
+The top three are **statistically indistinguishable** on 31 clips (paired
+bootstrap, see [`STATISTICAL-ANALYSIS.md`](STATISTICAL-ANALYSIS.md)); every gap
+below them is significant.
 
 ### By phenomenon
 
 Breaking WER down over the annotation flags is the whole point of the benchmark —
 it shows *where* recognition degrades. WER (macro `wer_best`) per subset:
 
-| Subset | n | Fine-tuned Kazakh | Yandex | Gemini 2.5 Flash | Base Whisper | Google STT |
-|---|---:|---:|---:|---:|---:|---:|
-| **All** | 31 | **11.9%** | **17.1%** | **29.5%** | **42.5%** | **64.9%** |
-| with Russian barbarisms | 11 | 18.2% | 17.7% | 37.5% | 47.5% | 71.2% |
-| without barbarisms | 20 | 8.4% | 16.8% | 25.0% | 39.8% | 61.4% |
-| with contractions | 20 | 13.8% | 15.9% | 31.7% | 44.1% | 70.0% |
-| without contractions | 11 | 8.5% | 19.4% | 25.3% | 39.8% | 55.5% |
-| with proper nouns* | 5 | 9.2% | 24.1% | 26.6% | 48.9% | 64.5% |
+| Subset | n | Fine-tuned Kazakh | Saidzoda | Yandex | Gemini 2.5 Flash | Base Whisper | Google STT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **All** | 31 | **11.9%** | **13.9%** | **17.1%** | **29.5%** | **42.5%** | **64.9%** |
+| with Russian barbarisms | 11 | 18.2% | 17.8% | 17.7% | 37.5% | 47.5% | 71.2% |
+| without barbarisms | 20 | 8.4% | 11.7% | 16.8% | 25.0% | 39.8% | 61.4% |
+| with contractions | 20 | 13.8% | 14.1% | 15.9% | 31.7% | 44.1% | 70.0% |
+| without contractions | 11 | 8.5% | 13.5% | 19.4% | 25.3% | 39.8% | 55.5% |
+| with proper nouns* | 5 | 9.2% | 11.4% | 24.1% | 26.6% | 48.9% | 64.5% |
 
 \* small subset (n=5) — directional only.
 
 Takeaways:
 
 - **Commercial services span the entire quality range.** The single biggest
-  finding: two commercial STT products sit at opposite ends. Yandex SpeechKit is
-  second overall at 17.1% WER / 6.5% CER — close to the dedicated fine-tune and
-  genuinely usable — while Google Cloud STT is last at 64.9% / 38.1%, worse than
-  zero-shot Whisper. "Commercial STT" says nothing about Kazakh quality; the
-  specific vendor is everything.
+  finding: commercial STT products sit at opposite ends. The regional Saidzoda
+  model (13.9% WER) and Yandex SpeechKit (17.1%) are close to the dedicated
+  fine-tune and genuinely usable, while Google Cloud STT is last at 64.9% / 38.1%,
+  worse than zero-shot Whisper. "Commercial STT" says nothing about Kazakh
+  quality; the specific vendor is everything.
 - **Barbarisms raise error for every system; only Yandex shrugs them off.**
   Russian insertions push WER up across the board — Gemini 25.0% → 37.5%, base
-  Whisper 39.8% → 47.5%, Google 61.4% → 71.2%, and even the otherwise-dominant
-  fine-tuned model 8.4% → 18.2% (×2.2 — its single biggest weakness). Yandex is
-  the lone exception, barely moving (16.8% → 17.7%, ×1.1). A word-level check
+  Whisper 39.8% → 47.5%, Google 61.4% → 71.2%, Saidzoda 11.7% → 17.8%, and even
+  the otherwise-dominant fine-tuned model 8.4% → 18.2% (×2.2 — its single biggest
+  weakness). Yandex is the lone exception, barely moving (16.8% → 17.7%, ×1.1).
+  On barbarism clips the three leaders are level (17.7–18.2%). A word-level check
   confirms the errors land on the Russian insertions themselves rather than the
   surrounding Kazakh (Google mis-recognizes **100%** of them), with per-system
   nuances — full breakdown in [`ANALYSIS.md`](ANALYSIS.md). Caveat: only 11 clips
   carry a barbarism, so treat the exact deltas as directional.
-- **Fine-tuning still wins, but the gap to Yandex is modest.** The fine-tuned
-  model leads (11.9% WER), yet an off-the-shelf commercial API (Yandex) is within
-  ~5 points — whereas a general LLM (Gemini, 29.5%) and Google STT are far back.
-  The base-Whisper / fine-tuned figures track published Kazakh baselines (base
-  >40% WER; fine-tuned ≈14.5% WER / 3.39% CER), a sanity check on the harness.
+- **Three-way tie at the top.** The open fine-tune leads on average (11.9% WER),
+  but Saidzoda (13.9%) and Yandex (17.1%) are not statistically distinguishable
+  from it on 31 clips — whereas a general LLM (Gemini, 29.5%) and Google STT are
+  far back. The base-Whisper / fine-tuned figures track published Kazakh
+  baselines (base >40% WER; fine-tuned ≈14.5% WER / 3.39% CER), a sanity check
+  on the harness.
+- **Same base model, three outcomes.** Saidzoda's model is built on Whisper
+  large-v3, the same base as the zero-shot entry and the open fine-tune. On this
+  data: 42.5% zero-shot → 13.9% (Saidzoda) / 11.9% (open fine-tune). Kazakh
+  adaptation, not architecture, is what moves the number. Saidzoda reports 7.74%
+  WER on Kazakh FLEURS (read speech); spontaneous code-switched speech nearly
+  doubles that.
+- **Saidzoda's error signature: lost clip openings and transcribed hesitations.**
+  It drops the opening words of a clip far more often than the other strong
+  systems (22 words across 10 clips, vs. 1–5 for the others; Google shows the
+  same pattern) — worth ~4 WER points. It also writes hesitations
+  literally ("ыыы", "ммм"), which shows up as insertions (19% of its errors). Both
+  look like pipeline behaviour (e.g. voice-activity trimming of the clip onset)
+  rather than recognition quality; this is a hypothesis, not yet tested.
 - **Google STT hallucinates.** Its 3×-everyone-else CER reflects whole-word
   substitutions and inventions ("мышеловки", "институционалды", "567"), not mere
   mis-inflection — a purpose-built speech API being the worst option here.
@@ -161,7 +182,7 @@ Takeaways:
   testing (which ranking gaps are real), error-type profiles, and per-clip
   difficulty correlation.
 
-Five systems are covered. OpenAI's audio API is the main one not yet run — its
+Six systems are covered. OpenAI's audio API is the main one not yet run — its
 runner is ready in `runners/`, it just needs a key.
 
 ## Repository layout
@@ -227,6 +248,10 @@ python runners/run_gemini.py --model gemini-2.5-flash   # --rpm 5 throttle for f
 # Yandex SpeechKit
 export YANDEX_API_KEY=...  YANDEX_FOLDER_ID=...
 python runners/run_yandex_stt.py --language kk-KZ
+
+# Saidzoda AI Lab (Central Asia STT)
+export SAIDZODA_API_KEY=sz_...
+python runners/run_saidzoda.py --lang kk
 
 # Local Whisper (CPU/GPU, no API key)
 python runners/run_whisper_local.py --model large-v3 --device cpu
