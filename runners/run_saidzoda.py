@@ -47,6 +47,9 @@ def main():
                     help="Pause between calls (free keys allow 60 calls/min).")
     ap.add_argument("--overwrite", action="store_true",
                     help="Re-transcribe every clip, ignoring any saved output.")
+    ap.add_argument("--pad-start", type=float, default=0.0,
+                    help="Seconds of silence prepended to each clip (0 = off). "
+                         "Used by experiments/saidzoda-onset-padding.")
     args = ap.parse_args()
 
     api_key = os.environ.get("SAIDZODA_API_KEY")
@@ -82,6 +85,9 @@ def main():
             continue
 
         samples, sr = load_audio_16k_mono(clip.path)
+        if args.pad_start > 0:
+            import numpy as np
+            samples = np.concatenate([np.zeros(int(args.pad_start * sr), dtype=samples.dtype), samples])
         wav = pcm16_wav_bytes(samples, sr)
 
         text = ""
@@ -128,7 +134,7 @@ def main():
 
     flush()
     missing = [aid for aid in clip_order if not results.get(aid)]
-    print(f"\nWrote results/predictions_{args.service_name}.jsonl — "
+    print(f"\nWrote {args.results_dir}/predictions_{args.service_name}.jsonl — "
           f"{len(clip_order) - len(missing)}/{len(clip_order)} done.")
     if missing:
         print(f"Still missing {len(missing)}: {', '.join(missing)}. Re-run to fill.")
