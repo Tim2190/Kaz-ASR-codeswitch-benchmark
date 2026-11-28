@@ -182,6 +182,14 @@ Takeaways:
   testing (which ranking gaps are real), error-type profiles, and per-clip
   difficulty correlation.
 
+**Additional experiments:**
+- [`experiments/saidzoda-onset-padding/`](experiments/saidzoda-onset-padding/) —
+  Saidzoda drops opening words on tightly cut clips. Prepending 0.5 s of silence
+  recovers most of them (22 → 8 lost words) and lowers its WER from 13.9% to
+  11.8%, level with the best system; the gain is borderline (not significant on
+  31 clips). A what-if result: the main ranking above keeps the unpadded run,
+  because all systems there received identical audio.
+
 Six systems are covered. OpenAI's audio API is the main one not yet run — its
 runner is ready in `runners/`, it just needs a key.
 
